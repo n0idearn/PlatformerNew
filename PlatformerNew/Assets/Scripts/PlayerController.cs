@@ -16,8 +16,10 @@ public class PlayerController : MonoBehaviour
     public float apexHeight = 3f;
     public float apexTime = 0.5f;
     public float terminalSpeed = 15f;
+    public float coyoteTime = 0.15f;
     private float gravity;
     private float initialJumpVelocity;
+    private float timeSinceGrounded;
 
     public float walkingThreshold = 0.01f;
     private FacingDirection facingDirection = FacingDirection.right;
@@ -25,6 +27,7 @@ public class PlayerController : MonoBehaviour
     private List<Collider2D> groundColliders = new List<Collider2D>();
 
     private bool wasGrounded;
+    private bool hasJumped;
 
     void Start()
     {
@@ -118,22 +121,28 @@ public class PlayerController : MonoBehaviour
 
         float velocityY = rb.linearVelocity.y;
 
-        if (IsGrounded() && movementInput.y > 0f)
+        if (IsGrounded() && velocityY <= 0f)
+        {
+            timeSinceGrounded = 0f;
+            hasJumped = false;
+        }
+        else
+        {
+            timeSinceGrounded += Time.fixedDeltaTime;
+        }
+
+        if (!hasJumped && timeSinceGrounded <= coyoteTime && movementInput.y > 0f)
         {
             velocityY = initialJumpVelocity;
+            hasJumped = true;
         }
-        else if (IsGrounded() && velocityY <=  0f)
+        else if (IsGrounded() && velocityY <= 0f)
         {
             velocityY = 0f;
         }
         else
         {
             velocityY += gravity * Time.fixedDeltaTime;
-        }
-
-        if (velocityY < - terminalSpeed)
-        {
-            velocityY = -terminalSpeed;
         }
 
         Debug.Log("Vertical speed: " + velocityY);

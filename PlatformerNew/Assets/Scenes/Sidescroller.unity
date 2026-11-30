@@ -4207,6 +4207,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 380324919920706559}
     - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: coyoteTime
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
       propertyPath: terminalSpeed
       value: 10
       objectReference: {fileID: 0}
