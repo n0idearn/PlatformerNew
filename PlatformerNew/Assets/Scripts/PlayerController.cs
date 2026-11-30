@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
     public float decelerationTime = 0.1f;
     public float apexHeight = 3f;
     public float apexTime = 0.5f;
+    public float terminalSpeed = 15f;
     private float gravity;
     private float initialJumpVelocity;
 
@@ -59,7 +60,7 @@ public class PlayerController : MonoBehaviour
         bool grounded = IsGrounded();
         if (grounded != wasGrounded)
         {
-            Debug.Log("IsGrounded changed to: " + grounded);
+            //Debug.Log("IsGrounded changed to: " + grounded);
             wasGrounded = grounded;
         }
     }
@@ -130,6 +131,12 @@ public class PlayerController : MonoBehaviour
             velocityY += gravity * Time.fixedDeltaTime;
         }
 
+        if (velocityY < - terminalSpeed)
+        {
+            velocityY = -terminalSpeed;
+        }
+
+        Debug.Log("Vertical speed: " + velocityY);
         rb.linearVelocity = new Vector2(velocityX, velocityY);
     }
 
