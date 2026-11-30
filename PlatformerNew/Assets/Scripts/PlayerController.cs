@@ -13,6 +13,10 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 8f;
     public float accelerationTime = 0.2f;
     public float decelerationTime = 0.1f;
+    public float apexHeight = 3f;
+    public float apexTime = 0.5f;
+    private float gravity;
+    private float initialJumpVelocity;
 
     public float walkingThreshold = 0.01f;
     private FacingDirection facingDirection = FacingDirection.right;
@@ -23,7 +27,7 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-
+        rb.gravityScale = 0f;
     }
 
     void FixedUpdate()
@@ -43,6 +47,11 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.rightArrowKey.isPressed)
         {
             playerInput += Vector2.right;
+        }
+
+        if (Keyboard.current.spaceKey.isPressed)
+        {
+            playerInput += Vector2.up;
         }
 
         MovementUpdate(playerInput);
@@ -103,7 +112,25 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        rb.linearVelocity = new Vector2(velocityX, rb.linearVelocity.y);
+        gravity = -2f * apexHeight / (apexTime * apexTime);
+        initialJumpVelocity = 2f * apexHeight / apexTime;
+
+        float velocityY = rb.linearVelocity.y;
+
+        if (IsGrounded() && movementInput.y > 0f)
+        {
+            velocityY = initialJumpVelocity;
+        }
+        else if (IsGrounded() && velocityY <=  0f)
+        {
+            velocityY = 0f;
+        }
+        else
+        {
+            velocityY += gravity * Time.fixedDeltaTime;
+        }
+
+        rb.linearVelocity = new Vector2(velocityX, velocityY);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
