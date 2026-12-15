@@ -24,6 +24,8 @@ public class PlayerController : MonoBehaviour
     public float dashDuration = 0.1f;
     public float dashCooldown = 1f;
     public float wallJumpSpeed = 8f;
+    public float crateKnockSpeed = 15f;
+    public float crateKnockDuration = 0.2f;
 
     public float walkingThreshold = 0.01f;
     private FacingDirection facingDirection = FacingDirection.right;
@@ -39,6 +41,7 @@ public class PlayerController : MonoBehaviour
     private float wallJumpDirection;
     private bool hasWallJumped;
     private bool wasJumpHeld;
+    private float crateKnockTimer;
 
     void Start()
     {
@@ -194,6 +197,12 @@ public class PlayerController : MonoBehaviour
             velocityY += gravity * Time.fixedDeltaTime;
         }
 
+        if (crateKnockTimer > 0f)
+        {
+            crateKnockTimer -= Time.fixedDeltaTime;
+            velocityY = -crateKnockSpeed;
+        }
+
         //Debug.Log("Vertical speed: " + velocityY);
         rb.linearVelocity = new Vector2(velocityX, velocityY);
     }
@@ -289,5 +298,10 @@ public class PlayerController : MonoBehaviour
     public bool IsTouchingWall()
     {
         return wallColliders.Count > 0;
+    }
+
+    public void ApplyCrateKnock()
+    {
+        crateKnockTimer = crateKnockDuration;
     }
 }
