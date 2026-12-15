@@ -20,6 +20,9 @@ public class PlayerController : MonoBehaviour
     private float gravity;
     private float initialJumpVelocity;
     private float timeSinceGrounded;
+    public float dashSpeed = 20f;
+    public float dashDuration = 0.1f;
+    public float dashCooldown = 1f;
 
     public float walkingThreshold = 0.01f;
     private FacingDirection facingDirection = FacingDirection.right;
@@ -28,6 +31,9 @@ public class PlayerController : MonoBehaviour
 
     private bool wasGrounded;
     private bool hasJumped;
+    private float dashTimer;
+    private float dashCooldownTimer;
+    private float dashDirection;
 
     void Start()
     {
@@ -58,7 +64,9 @@ public class PlayerController : MonoBehaviour
             playerInput += Vector2.up;
         }
 
-        MovementUpdate(playerInput);
+        bool dashInput = Keyboard.current.leftShiftKey.isPressed;
+
+        MovementUpdate(playerInput, dashInput);
 
         bool grounded = IsGrounded();
         if (grounded != wasGrounded)
@@ -68,7 +76,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void MovementUpdate(Vector2 movementInput)
+    private void MovementUpdate(Vector2 movementInput, bool dashInput)
     {
         float velocityX = rb.linearVelocity.x;
 
@@ -116,6 +124,34 @@ public class PlayerController : MonoBehaviour
             }
         }
 
+        if (dashTimer > 0)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+        }
+        if (dashCooldownTimer > 0f)
+        {
+            dashCooldownTimer -= Time.fixedDeltaTime;
+        }
+
+        if (dashInput && dashCooldownTimer <= 0f)
+        {
+            dashTimer = dashDuration;
+            dashCooldownTimer = dashCooldown;
+            if (facingDirection == FacingDirection.right)
+            {
+                dashDirection = 1f;
+            }
+            else
+            {
+                dashDirection = -1f;
+            }
+        }
+
+        if (dashTimer > 0f)
+        {
+            velocityX = dashDirection * dashSpeed;
+        }
+
         gravity = -2f * apexHeight / (apexTime * apexTime);
         initialJumpVelocity = 2f * apexHeight / apexTime;
 
@@ -145,7 +181,7 @@ public class PlayerController : MonoBehaviour
             velocityY += gravity * Time.fixedDeltaTime;
         }
 
-        Debug.Log("Vertical speed: " + velocityY);
+        //Debug.Log("Vertical speed: " + velocityY);
         rb.linearVelocity = new Vector2(velocityX, velocityY);
     }
 
