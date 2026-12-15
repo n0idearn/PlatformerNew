@@ -23,17 +23,22 @@ public class PlayerController : MonoBehaviour
     public float dashSpeed = 20f;
     public float dashDuration = 0.1f;
     public float dashCooldown = 1f;
+    public float wallJumpSpeed = 8f;
 
     public float walkingThreshold = 0.01f;
     private FacingDirection facingDirection = FacingDirection.right;
 
     private List<Collider2D> groundColliders = new List<Collider2D>();
+    private List<Collider2D> wallColliders = new List<Collider2D>();
 
     private bool wasGrounded;
     private bool hasJumped;
     private float dashTimer;
     private float dashCooldownTimer;
     private float dashDirection;
+    private float wallJumpDirection;
+    private bool hasWallJumped;
+    private bool wasJumpHeld;
 
     void Start()
     {
@@ -167,10 +172,18 @@ public class PlayerController : MonoBehaviour
             timeSinceGrounded += Time.fixedDeltaTime;
         }
 
+        bool jumpJustPressed = movementInput.y > 0f && !wasJumpHeld;
+        wasJumpHeld = movementInput.y > 0f;
+
         if (!hasJumped && timeSinceGrounded <= coyoteTime && movementInput.y > 0f)
         {
             velocityY = initialJumpVelocity;
             hasJumped = true;
+        }
+        else if (!IsGrounded() && IsTouchingWall() && jumpJustPressed)
+        {
+            velocityY = initialJumpVelocity;
+            velocityX = wallJumpDirection * wallJumpSpeed;
         }
         else if (IsGrounded() && velocityY <= 0f)
         {
@@ -188,16 +201,19 @@ public class PlayerController : MonoBehaviour
     void OnCollisionEnter2D(Collision2D collision)
     {
         CheckGround(collision);
+        CheckWall(collision);
     }
 
     void OnCollisionStay2D(Collision2D collision)
     {
         CheckGround(collision);
+        CheckWall(collision);
     }
 
     void OnCollisionExit2D(Collision2D collision)
     {
         groundColliders.Remove(collision.collider);
+        wallColliders.Remove(collision.collider);
     }
 
     private void CheckGround(Collision2D collision)
@@ -237,5 +253,41 @@ public class PlayerController : MonoBehaviour
     public FacingDirection GetFacingDirection()
     {
         return facingDirection;
+    }
+
+    private void CheckWall(Collision2D collision)
+    {
+        bool touchingWall = false;
+
+        foreach (ContactPoint2D contact in collision.contacts)
+        {
+            if (contact.normal.x > 0.5f)
+            {
+                touchingWall = true;
+                wallJumpDirection = 1f;
+            }
+            else if (contact.normal.x < -0.5f)
+            {
+                touchingWall = true;
+                wallJumpDirection = -1f;
+            }
+        }
+
+        if (touchingWall)
+        {
+            if (!wallColliders.Contains(collision.collider))
+            {
+                wallColliders.Add(collision.collider);
+            }
+        }
+        else
+        {
+            wallColliders.Remove(collision.collider);
+        }
+    }
+
+    public bool IsTouchingWall()
+    {
+        return wallColliders.Count > 0;
     }
 }
